@@ -23,6 +23,7 @@ class BackendController extends Controller
 
     protected $page_data = array(
         'module_name' => '',
+        'folder_name' => '',
         'controller_name' => '',
         'method_name' => '',
     );
@@ -31,9 +32,10 @@ class BackendController extends Controller
     {
         //获取当前路由
         $request_url = uri_string();
-        $urls = explode("/", $request_url);
+        $urls = array_pad(explode("/", trim($request_url, "/")), 3, '');
 
         $this->page_data['module_name'] = $urls[0];
+        $this->page_data['folder_name'] = $urls[0];
         $this->page_data['controller_name'] = $urls[1];
         $this->page_data['method_name'] = $urls[2];
 

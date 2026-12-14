@@ -5,7 +5,11 @@
 </div>
 
 <div class="login-box-body">
-    <form method="post" action="/admin/login">
+    <form method="post" action="<?= base_url('admin/manage/login') ?>">
+        <?= csrf_field() ?>
+        <?php if (! empty($error)): ?>
+            <div class="alert alert-danger"><?= esc($error) ?></div>
+        <?php endif; ?>
         <div class="form-group has-feedback">
             <input type="text" name="a_name" required class="form-control" placeholder="登录名" value="">
             <span class="glyphicon glyphicon-envelope form-control-feedback"></span>

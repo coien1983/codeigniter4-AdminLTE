@@ -24,6 +24,7 @@
                     </div>
                     <form id="dataForm" class="form-horizontal dataForm" action="" method="post"
                           enctype="multipart/form-data">
+                        <?= csrf_field() ?>
                         <div class="box-body">
 
                             <div class="form-group">

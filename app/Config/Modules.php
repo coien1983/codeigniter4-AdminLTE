@@ -24,6 +24,8 @@ class Modules
 	 */
 	public $discoverInComposer = true;
 
+	public $composerPackages = [];
+
 	/*
 	|--------------------------------------------------------------------------
 	| Auto-discover Rules
@@ -34,6 +36,13 @@ class Modules
 	| listed here, only the base application elements will be used.
 	*/
 	public $activeExplorers = [
+		'events',
+		'registrars',
+		'routes',
+		'services',
+	];
+
+	public $aliases = [
 		'events',
 		'registrars',
 		'routes',

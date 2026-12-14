@@ -38,6 +38,13 @@ class Cache extends BaseConfig
 	*/
 	public $storePath = WRITEPATH . 'cache/';
 
+	public $file = [
+		'storePath' => WRITEPATH . 'cache/',
+		'mode'      => 0640,
+	];
+
+	public $reservedCharacters = '{}()/\@:';
+
 	/*
 	|--------------------------------------------------------------------------
 	| Cache Include Query String

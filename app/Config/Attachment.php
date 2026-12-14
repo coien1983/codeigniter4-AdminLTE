@@ -14,7 +14,7 @@ class Attachment extends BaseConfig
         //默认不超过50mb
         'size' => 52428800,
         //常用后缀
-        'ext'  => 'bmp,ico,psd,jpg,jpeg,png,gif,doc,docx,xls,xlsx,pdf,zip,rar,7z,tz,mp3,mp4,mov,swf,flv,avi,mpg,ogg,wav,flac,ape',
+        'ext'  => 'bmp,ico,psd,jpg,jpeg,png,gif,txt,doc,docx,xls,xlsx,pdf,zip,rar,7z,tar,mp3,mp4,mov,wmv,rmvb,swf,flv,avi,mpg,ogg,wav,flac,wma,ape',
     ];
 }
 

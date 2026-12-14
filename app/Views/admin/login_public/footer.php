@@ -1,6 +1,15 @@
 </div>
 
 <script src="/assets/jquery/jquery.min.js"></script>
+<script>
+    $.ajaxSetup({
+        beforeSend: function (xhr, settings) {
+            if (!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(settings.type || 'GET')) {
+                xhr.setRequestHeader(<?= json_encode(csrf_header()) ?>, <?= json_encode(csrf_hash()) ?>);
+            }
+        }
+    });
+</script>
 <script src="/assets/bootstrap/js/bootstrap.min.js"></script>
 <script src="/assets/plugins/icheck/js/icheck.min.js"></script>
 <script src="/assets/plugins/bootstrap-toastr/toastr.min.js" type="text/javascript"></script>

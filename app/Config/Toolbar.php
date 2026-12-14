@@ -27,6 +27,8 @@ class Toolbar extends BaseConfig
 		\CodeIgniter\Debug\Toolbar\Collectors\Events::class,
 	];
 
+	public $collectVarData = true;
+
 	/*
 	|--------------------------------------------------------------------------
 	| Max History
@@ -65,4 +67,14 @@ class Toolbar extends BaseConfig
 	|
 	*/
 	public $maxQueries = 100;
+
+	public $watchedDirectories = ['app'];
+
+	public $watchedExtensions = ['php', 'css', 'js', 'html', 'svg', 'json', 'env'];
+
+	public $disableOnHeaders = [
+		'X-Requested-With' => 'xmlhttprequest',
+		'HX-Request'       => 'true',
+		'X-Up-Version'     => null,
+	];
 }

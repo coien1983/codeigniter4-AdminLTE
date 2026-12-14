@@ -1,8 +1,8 @@
 <?php
 
 // Valid PHP Version?
-$minPHPVersion = '7.2';
-if (phpversion() < $minPHPVersion)
+$minPHPVersion = '8.2';
+if (version_compare(PHP_VERSION, $minPHPVersion, '<'))
 {
 	die("Your PHP version must be {$minPHPVersion} or higher to run CodeIgniter. Current version: " . phpversion());
 }
@@ -33,7 +33,7 @@ require $pathsPath;
 $paths = new Config\Paths();
 
 // Location of the framework bootstrap file.
-$app = require rtrim($paths->systemDirectory, '/ ') . '/bootstrap.php';
+require $paths->systemDirectory . '/Boot.php';
 
 /*
  *---------------------------------------------------------------
@@ -42,4 +42,4 @@ $app = require rtrim($paths->systemDirectory, '/ ') . '/bootstrap.php';
  * Now that everything is setup, it's time to actually fire
  * up the engines and make this app do its thang.
  */
-$app->run();
+exit(\CodeIgniter\Boot::bootWeb($paths));

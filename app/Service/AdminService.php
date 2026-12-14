@@ -32,9 +32,9 @@ class AdminService extends BaseService
             throw new \Exception("管理员不存在",1000007);
         }
 
-        $password = md5(md5(trim($param['password']) . $admin['encrypt']));
+        $password = (string) $param['password'];
 
-        if($password != $admin['a_password'])
+        if (! AdminPassword::verify($password, $admin['a_password'], $admin['encrypt'] ?? ''))
         {
             throw new \Exception("登录密码有误",100007);
         }
@@ -44,6 +44,15 @@ class AdminService extends BaseService
             throw new \Exception("账号被锁定，暂时无法登录",100007);
         }
 
+        if (AdminPassword::needsRehash($admin['a_password']))
+        {
+            $admin_model->resetDataByWhere('admin', [
+                'a_password' => AdminPassword::hash($password),
+                'encrypt' => '',
+                'updated_at' => time(),
+            ], ['a_id' => $admin['a_id']]);
+        }
+
         //设置session数据
         $data = [
             'a_id'=>$admin['a_id'],
@@ -51,12 +60,15 @@ class AdminService extends BaseService
             'role_id'=>$admin['role_id'],
             'real_name'=>$admin['real_name']
         ];
+        session()->regenerate(true);
         session()->set($data);
 
         //记住登录
         if($param['remember'] == 1)
         {
             set_cookie('a_serial',$admin['a_serial'],86400*7);
+        } else {
+            delete_cookie('a_serial');
         }
 
         return true;
@@ -93,6 +105,7 @@ class AdminService extends BaseService
             'a_name'=>$admin['a_name'],
             'role_id'=>$admin['role_id']
         ];
+        session()->regenerate(true);
         session()->set($data);
 
         return true;
@@ -880,9 +893,7 @@ class AdminService extends BaseService
             throw new \Exception("同名账号已经存在",100007);
         }
 
-        $encrypt = random_string('alnum',5);
-
-        $password = md5(md5($request['password'].$encrypt));
+        $password = AdminPassword::hash($request['password']);
 
         $is_lock = $request['status'] == 1 ? 0 : 1;
 
@@ -893,7 +904,7 @@ class AdminService extends BaseService
             'role_id'=>$request['role_id'],
             'a_password'=>$password,
             'is_lock'=>$is_lock,
-            'encrypt'=>$encrypt,
+            'encrypt'=>'',
             'created_at'=>time(),
             'updated_at'=>time()
         ];
@@ -947,20 +958,22 @@ class AdminService extends BaseService
             throw new \Exception("同名账号已经存在",100007);
         }
 
-        $encrypt = $admin['encrypt'];
-
-        $password = md5(md5($request['password'].$encrypt));
-
         $is_lock = $request['status'] == 1 ? 0 : 1;
 
         $data = [
             'a_name'=>$request['a_name'],
             'real_name'=>$request['real_name'],
             'role_id'=>$request['role_id'],
-            'a_password'=>$password,
             'is_lock'=>$is_lock,
             'updated_at'=>time()
         ];
+
+        $newPassword = $request['password'] ?? '';
+        if ($newPassword !== '')
+        {
+            $data['a_password'] = AdminPassword::hash($newPassword);
+            $data['encrypt'] = '';
+        }
 
         $where = [
             'a_id'=>$request['a_id']
@@ -1134,17 +1147,14 @@ class AdminService extends BaseService
                 throw new \Exception("新密码和确认密码不一致",100007);
             }
 
-            $password = md5(md5(trim($request['password']) . $admin['encrypt']));
-
-            if($password != $admin['a_password'])
+            if (! AdminPassword::verify($request['password'], $admin['a_password'], $admin['encrypt'] ?? ''))
             {
                 throw new \Exception("用户密码有误",100007);
             }
 
-            $new_password = md5(md5(trim($request['new_password']) . $admin['encrypt']));
-
             $data = [
-                'a_password'=>$new_password,
+                'a_password'=>AdminPassword::hash($request['new_password']),
+                'encrypt'=>'',
                 'updated_at'=>time()
             ];
 

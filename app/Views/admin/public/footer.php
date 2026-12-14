@@ -68,6 +68,30 @@
         setTimeout(function(){window.location.href=url;},mins*1000);
     }
 
+    $('body').on('click', '.js-delete-action', function (event) {
+        event.preventDefault();
+
+        if (!confirm('确定要删除吗')) {
+            return;
+        }
+
+        $.ajax({
+            url: $(this).data('url'),
+            type: 'POST',
+            dataType: 'json'
+        }).done(function (response) {
+            if (response.status) {
+                showMessage('success', response.message || '操作成功', '成功');
+                window.setTimeout(function () { window.location.reload(); }, 500);
+                return;
+            }
+
+            showMessage('error', response.message || '操作失败', '失败');
+        }).fail(function () {
+            showMessage('error', '请求失败，请稍后重试', '失败');
+        });
+    });
+
     $('body').on('click', '.ReloadButton', function (event) {
         event.preventDefault();
         window.location.reload()

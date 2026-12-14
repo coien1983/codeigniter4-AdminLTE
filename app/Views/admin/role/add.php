@@ -26,6 +26,7 @@
 
                     <form id="dataForm" class="form-horizontal dataForm" action="" method="post"
                           enctype="multipart/form-data">
+                        <?= csrf_field() ?>
                         <div class="box-body">
                             <div class="form-group">
                                 <label for="name" class="col-sm-2 control-label">名称</label>

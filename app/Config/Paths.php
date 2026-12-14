@@ -20,7 +20,7 @@ class Paths
 	 * Include the path if the folder is not in the same directory
 	 * as this file.
 	 */
-	public $systemDirectory = __DIR__ . '/../../system';
+	public string $systemDirectory = __DIR__ . '/../../vendor/codeigniter4/framework/system';
 
 	/*
 	 *---------------------------------------------------------------
@@ -35,7 +35,7 @@ class Paths
 	 *
 	 * NO TRAILING SLASH!
 	 */
-	public $appDirectory = __DIR__ . '/..';
+	public string $appDirectory = __DIR__ . '/..';
 
 	/*
 	 * ---------------------------------------------------------------
@@ -48,7 +48,7 @@ class Paths
 	 * for maximum security, keeping it out of the app and/or
 	 * system directories.
 	 */
-	public $writableDirectory = __DIR__ . '/../../writable';
+	public string $writableDirectory = __DIR__ . '/../../writable';
 
 	/*
 	 * ---------------------------------------------------------------
@@ -57,7 +57,7 @@ class Paths
 	 *
 	 * This variable must contain the name of your "tests" directory.
 	 */
-	public $testsDirectory = __DIR__ . '/../../tests';
+	public string $testsDirectory = __DIR__ . '/../../tests';
 
 	/*
 	 * ---------------------------------------------------------------
@@ -69,5 +69,7 @@ class Paths
 	 * default this is in `app/Views`. This value
 	 * is used when no value is provided to `Services::renderer()`.
 	 */
-	public $viewDirectory = __DIR__ . '/../Views';
+	public string $viewDirectory = __DIR__ . '/../Views';
+
+	public string $envDirectory = __DIR__ . '/../../';
 }

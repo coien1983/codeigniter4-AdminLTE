@@ -38,4 +38,10 @@ class Exceptions
 	| Default: APPPATH.'Views/errors'
 	*/
 	public $errorViewPath = APPPATH . 'Views/errors';
+
+	public $sensitiveDataInTrace = [];
+
+	public $logDeprecations = true;
+
+	public $deprecationLogLevel = \Psr\Log\LogLevel::WARNING;
 }

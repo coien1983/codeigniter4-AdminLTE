@@ -21,7 +21,9 @@ class App extends BaseConfig
 	| environments.
 	|
 	*/
-	public $baseURL = 'http://ci4admin.vi/';
+	public $baseURL = 'http://localhost:8080/';
+
+	public $allowedHostnames = [];
 
 	/*
 	|--------------------------------------------------------------------------
@@ -33,7 +35,7 @@ class App extends BaseConfig
 	| variable so that it is blank.
 	|
 	*/
-	public $indexPage = 'index.php';
+	public $indexPage = '';
 
 	/*
 	|--------------------------------------------------------------------------
@@ -51,6 +53,8 @@ class App extends BaseConfig
 	| WARNING: If you set this to 'PATH_INFO', URIs will always be URL-decoded!
 	*/
 	public $uriProtocol = 'REQUEST_URI';
+
+	public $permittedURIChars = 'a-z 0-9~%.:_\\-';
 
 	/*
 	|--------------------------------------------------------------------------
@@ -182,14 +186,7 @@ class App extends BaseConfig
 	|
 	*/
 //	public $sessionDriver            = 'CodeIgniter\Session\Handlers\FileHandler';
-	public $sessionDriver            = 'CodeIgniter\Session\Handlers\RedisHandler';
-	public $sessionCookieName        = 'ci_session';
-	public $sessionExpiration        = 7200;
 //	public $sessionSavePath          = WRITEPATH . 'session';
-	public $sessionSavePath          = "tcp://localhost:6379";
-	public $sessionMatchIP           = false;
-	public $sessionTimeToUpdate      = 300;
-	public $sessionRegenerateDestroy = false;
 
 	/*
 	|--------------------------------------------------------------------------
@@ -206,11 +203,6 @@ class App extends BaseConfig
 	|       'cookie_httponly') will also affect sessions.
 	|
 	*/
-	public $cookiePrefix   = '';
-	public $cookieDomain   = '';
-	public $cookiePath     = '/';
-	public $cookieSecure   = false;
-	public $cookieHTTPOnly = false;
 
 	/*
 	|--------------------------------------------------------------------------
@@ -228,7 +220,7 @@ class App extends BaseConfig
 	| Comma-separated:	'10.0.1.200,192.168.5.0/24'
 	| Array:		array('10.0.1.200', '192.168.5.0/24')
 	*/
-	public $proxyIPs = '';
+	public $proxyIPs = [];
 
 	/*
 	|--------------------------------------------------------------------------
@@ -245,12 +237,6 @@ class App extends BaseConfig
 	| CSRFRegenerate  = Regenerate token on every submission
 	| CSRFRedirect    = Redirect to previous page with error on failure
 	*/
-	public $CSRFTokenName  = 'csrf_test_name';
-	public $CSRFHeaderName = 'X-CSRF-TOKEN';
-	public $CSRFCookieName = 'csrf_cookie_name';
-	public $CSRFExpire     = 7200;
-	public $CSRFRegenerate = true;
-	public $CSRFRedirect   = true;
 
 	/*
 	|--------------------------------------------------------------------------
@@ -267,4 +253,11 @@ class App extends BaseConfig
 	|   - http://www.w3.org/TR/CSP/
 	*/
 	public $CSPEnabled = false;
+
+	public function __construct()
+	{
+		parent::__construct();
+
+		$this->baseURL = (string) env('app.baseURL', $this->baseURL);
+	}
 }

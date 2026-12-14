@@ -47,6 +47,15 @@
     <link href="/assets/plugins/fileinput/themes/explorer-fas/theme.css" media="all" rel="stylesheet" type="text/css"/>
     <!--    js加载，有一些预加载的数据需要js组件，只能放在头部-->
     <script src="/assets/jquery/jquery.min.js"></script>
+    <script>
+        $.ajaxSetup({
+            beforeSend: function (xhr, settings) {
+                if (!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(settings.type || 'GET')) {
+                    xhr.setRequestHeader(<?= json_encode(csrf_header()) ?>, <?= json_encode(csrf_hash()) ?>);
+                }
+            }
+        });
+    </script>
     <script src="/assets/bootstrap/js/bootstrap.min.js"></script>
     <script src="/assets/plugins/slimscroll/slimscroll.min.js"></script>
     <?php if ($mobile == TRUE): ?>

@@ -55,7 +55,10 @@
                                 <a href="/admin/staff/profile" class="btn btn-default btn-flat">个人信息</a>
                             </div>
                             <div class="pull-right">
-                                <a href="/admin/staff/logout" class="btn btn-default btn-flat">退出登录</a>
+                                <form action="<?= base_url('admin/staff/logout') ?>" method="post">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-default btn-flat">退出登录</button>
+                                </form>
                             </div>
                         </li>
                     </ul>

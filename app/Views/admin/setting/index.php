@@ -40,6 +40,7 @@
 
                             <form class="form-horizontal dataForm" action="/admin/setting/update" method="post"
                                   enctype="multipart/form-data">
+                                <?= csrf_field() ?>
                                 <div class="box-body">
                                     <input name="id" value="<?php echo $item['id']?>" type="hidden" >
                                     <?php foreach ($item['content'] as $kk=>$data):?>

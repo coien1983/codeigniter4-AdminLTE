@@ -33,4 +33,11 @@ class Encryption extends BaseConfig
 	 */
 	public $driver = 'OpenSSL';
 
+	public function __construct()
+	{
+		parent::__construct();
+
+		$this->key = (string) env('encryption.key', '');
+	}
+
 }

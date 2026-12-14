@@ -29,11 +29,16 @@ if (substr(php_sapi_name(), 0, 3) === 'cgi')
 	die("The cli tool is not supported when running php-cgi. It needs php-cli to function!\n\n");
 }
 
+if (version_compare(PHP_VERSION, '8.2', '<'))
+{
+	exit('PHP 8.2 or higher is required to run CodeIgniter. Current version: ' . PHP_VERSION . PHP_EOL);
+}
+
 // Path to the front controller
 define('FCPATH', __DIR__ . '/public' . DIRECTORY_SEPARATOR);
 
 // Load our paths config file
-require 'app/Config/Paths.php';
+require FCPATH . '../app/Config/Paths.php';
 // ^^^ Change this line if you move your application folder
 
 $paths = new Config\Paths();
@@ -41,21 +46,6 @@ $paths = new Config\Paths();
 // Ensure the current directory is pointing to the front controller's directory
 chdir(FCPATH);
 
-$app = require rtrim($paths->systemDirectory, '/ ') . '/bootstrap.php';
+require $paths->systemDirectory . '/Boot.php';
 
-// Grab our Console
-$console = new \CodeIgniter\CLI\Console($app);
-
-// We want errors to be shown when using it from the CLI.
-error_reporting(-1);
-ini_set('display_errors', 1);
-
-// Show basic information before we do anything else.
-$console->showHeader();
-
-// fire off the command in the main framework.
-$response = $console->run();
-if ($response->getStatusCode() >= 300)
-{
-	exit($response->getStatusCode());
-}
+exit(\CodeIgniter\Boot::bootSpark($paths));

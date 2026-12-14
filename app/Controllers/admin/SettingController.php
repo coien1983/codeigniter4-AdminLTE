@@ -62,17 +62,10 @@ class SettingController extends AdminController
                     case 'image' :
                     case 'file':
 
-                        //处理图片上传
-                        if (!empty($_FILES[$value['field']]['name'])) {
+                        $fileObj = $this->request->getFile($value['field']);
+                        if ($fileObj !== null && $fileObj->getError() !== UPLOAD_ERR_NO_FILE) {
                             $attachment = new AttachmentService();
-                            $fileObj = $this->request->getFile($value['field']);
-
-                            if(!$fileObj->isValid())
-                            {
-                                throw new \Exception($fileObj->getErrorString()."(".$fileObj->getError().")",100007);
-                            }
-
-                            $url       = $attachment->upload($value['field'],$fileObj);
+                            $url       = $attachment->upload($fileObj);
                             $value['content'] = $param[$value['field']] = $url;
                         }
                         break;
@@ -80,9 +73,13 @@ class SettingController extends AdminController
                     case 'multi_file':
                     case 'multi_image':
 
-                        if (!empty($_FILES[$value['field']]['name'])) {
+                        $fileObj = $this->request->getFileMultiple($value['field']) ?? [];
+                        $fileObj = array_filter($fileObj, static function ($file) {
+                            return $file->getError() !== UPLOAD_ERR_NO_FILE;
+                        });
+
+                        if ($fileObj !== []) {
                             $attachment = new AttachmentService();
-                            $fileObj = $this->request->getFiles();
                             $urls       = $attachment->uploadMulti($fileObj);
                             $value['content'] = $param[$value['field']] = json_encode($urls);
                         }

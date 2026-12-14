@@ -33,6 +33,7 @@
                     <div class="box-body" id="all_check">
                         <form id="dataForm" class="form-horizontal dataForm" action="" method="post"
                               enctype="multipart/form-data">
+                            <?= csrf_field() ?>
                             <div class="box-body">
                                 <div class="table_full">
                                     <table width="100%" cellspacing="0">

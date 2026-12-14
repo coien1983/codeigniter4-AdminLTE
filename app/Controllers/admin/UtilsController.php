@@ -1,8 +1,7 @@
 <?php
 namespace App\Controllers\admin;
 use App\Service\UtilsService;
-use Qiniu\Auth;
-use Qiniu\Storage\UploadManager;
+use CodeIgniter\HTTP\Files\UploadedFile;
 
 /**
  * 辅助接口
@@ -23,6 +22,11 @@ class UtilsController extends AdminController
     {
         $file = $this->request->getFile("c_image");
 
+        if (! $file instanceof UploadedFile) {
+            jsonMessage(false, "请上传图片");
+            return;
+        }
+
         try {
 
             $utils_service = new UtilsService();
@@ -30,8 +34,11 @@ class UtilsController extends AdminController
 
             jsonMessage(true,"操作成功",$url);
 
-        }catch (\Exception $e){
+        } catch (\InvalidArgumentException $e) {
             jsonMessage(false,$e->getMessage());
+        } catch (\Throwable $e) {
+            log_message('error', 'Image upload failed: ' . $e->getMessage());
+            jsonMessage(false, '图片上传失败');
         }
     }
 }

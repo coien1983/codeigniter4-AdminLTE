@@ -1,6 +1,5 @@
 <?php namespace Config;
 
-use Kint\Renderer\Renderer;
 use CodeIgniter\Config\BaseConfig;
 
 class Kint extends BaseConfig
@@ -41,9 +40,7 @@ class Kint extends BaseConfig
 
 	public $richFolder = false;
 
-	public $richSort = Renderer::SORT_FULL;
-
-	public $richObjectPlugins = null;
+ public $richObjectPlugins = null;
 
 	public $richTabPlugins = null;
 

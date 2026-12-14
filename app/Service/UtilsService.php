@@ -8,52 +8,55 @@ use Qiniu\Storage\UploadManager;
 
 class UtilsService extends BaseService
 {
+    private const IMAGE_EXTENSIONS = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/gif' => 'gif',
+    ];
     /**
      * 文件上传
      * @param UploadedFile $file
      * @return mixed
      * @throws \Exception
      */
-    public function imgUpload(UploadedFile $file)
+    public function imgUpload(UploadedFile $file): string
     {
-
-        $ext = $file->getClientExtension();
-        $extUp = strtoupper($ext);
-        if(!in_array($extUp,["JPG","GIF","PNG","JPEG","SVG"]))
-        {
-            throw new \Exception("文件格式有误",100007);
+        if (! $file->isValid() || $file->hasMoved()) {
+            throw new \InvalidArgumentException('上传文件无效', 100007);
         }
 
-        $name = $file->getName();
+        if ($file->getSize() > 5 * 1024 * 1024) {
+            throw new \InvalidArgumentException('图片不能超过 5 MB', 100007);
+        }
 
-        if ($file->isValid() && ! $file->hasMoved())
-        {
-            $file->move(WRITEPATH.'uploads');
+        $mimeType = $file->getMimeType();
+        if (! isset(self::IMAGE_EXTENSIONS[$mimeType])) {
+            throw new \InvalidArgumentException('仅支持 JPG、PNG 或 GIF 图片', 100007);
+        }
+
+        $imageInfo = @getimagesize($file->getTempName());
+        if ($imageInfo === false || ($imageInfo['mime'] ?? '') !== $mimeType
+            || $imageInfo[0] > 10000 || $imageInfo[1] > 10000
+            || $imageInfo[0] * $imageInfo[1] > 40000000) {
+            throw new \InvalidArgumentException('图片内容无效或尺寸过大', 100007);
         }
 
         $qiniu = config("Qiniu");
-        $accessKey = $qiniu->accessKey;
-        $secretKey = $qiniu->secretKey;
-        $auth = new Auth($accessKey, $secretKey);
-        $bucket = $qiniu->bucket;
-        $domain_url = $qiniu->domainUrl;
-        // 生成上传Token
-        $token = $auth->uploadToken($bucket);
-        // 构建 UploadManager 对象
-        $uploadMgr = new UploadManager();
-        $qiniu_fileName = index_id().".".$ext;
-        $upload_filepath = WRITEPATH.'uploads'.DIRECTORY_SEPARATOR.$name;
-
-        list($ret, $err) = $uploadMgr->putFile($token, $qiniu_fileName, $upload_filepath);
-
-        //删除文件
-        unlink($upload_filepath);
-
-        if($err !== null) {
-            throw new \Exception("图片上传失败",100007);
+        if (empty($qiniu->accessKey) || empty($qiniu->secretKey)
+            || empty($qiniu->bucket) || empty($qiniu->domainUrl)) {
+            throw new \RuntimeException('图片存储服务尚未配置');
         }
 
-        return $domain_url ."/".$qiniu_fileName;
+        $auth = new Auth($qiniu->accessKey, $qiniu->secretKey);
+        $token = $auth->uploadToken($qiniu->bucket);
+        $uploadMgr = new UploadManager();
+        $fileName = bin2hex(random_bytes(16)) . '.' . self::IMAGE_EXTENSIONS[$mimeType];
+        [, $error] = $uploadMgr->putFile($token, $fileName, $file->getTempName());
 
+        if ($error !== null) {
+            throw new \RuntimeException('图片上传失败');
+        }
+
+        return rtrim($qiniu->domainUrl, '/') . '/' . $fileName;
     }
 }

@@ -199,7 +199,7 @@
 					<tbody>
 						<tr>
 							<td style="width: 10em">Path</td>
-							<td><?= $request->uri ?></td>
+							<td><?= esc((string) $request->getUri()) ?></td>
 						</tr>
 						<tr>
 							<td>HTTP Method</td>
@@ -318,7 +318,7 @@
 				<table>
 					<tr>
 						<td style="width: 15em">Response Status</td>
-						<td><?= $response->getStatusCode() . ' - ' . $response->getReason() ?></td>
+						<td><?= $response->getStatusCode() ?></td>
 					</tr>
 				</table>
 

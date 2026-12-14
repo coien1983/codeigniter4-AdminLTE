@@ -39,7 +39,7 @@ class RoleController extends AdminController
             return view("admin/role/index",$this->data);
 
         }catch (\Exception $e){
-            showmessage($e->getMessage(),base_url("admin/manage/logout"));
+            showmessage($e->getMessage(),base_url("admin/manage/login"));
         }
 
     }

@@ -3,11 +3,49 @@
 namespace App\Service;
 
 use App\Models\AttachmentModel;
-use CodeIgniter\Debug\Toolbar\Collectors\Files;
-use CodeIgniter\Files\File;
+use CodeIgniter\HTTP\Files\UploadedFile;
 
 class AttachmentService extends BaseService
 {
+    private const MIME_EXTENSIONS = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/gif' => 'gif',
+        'image/bmp' => 'bmp',
+        'image/x-ms-bmp' => 'bmp',
+        'image/x-icon' => 'ico',
+        'image/vnd.microsoft.icon' => 'ico',
+        'image/vnd.adobe.photoshop' => 'psd',
+        'application/pdf' => 'pdf',
+        'text/plain' => 'txt',
+        'application/msword' => 'doc',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+        'application/vnd.ms-excel' => 'xls',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+        'application/zip' => 'zip',
+        'application/x-zip-compressed' => 'zip',
+        'application/vnd.rar' => 'rar',
+        'application/x-rar-compressed' => 'rar',
+        'application/x-7z-compressed' => '7z',
+        'application/x-tar' => 'tar',
+        'audio/mpeg' => 'mp3',
+        'audio/ogg' => 'ogg',
+        'audio/wav' => 'wav',
+        'audio/x-wav' => 'wav',
+        'audio/flac' => 'flac',
+        'audio/ape' => 'ape',
+        'audio/x-ape' => 'ape',
+        'audio/x-ms-wma' => 'wma',
+        'video/mp4' => 'mp4',
+        'video/quicktime' => 'mov',
+        'video/x-msvideo' => 'avi',
+        'video/x-ms-wmv' => 'wmv',
+        'video/x-flv' => 'flv',
+        'video/mpeg' => 'mpg',
+        'application/x-shockwave-flash' => 'swf',
+        'application/vnd.rn-realmedia-vbr' => 'rmvb',
+        'video/vnd.rn-realvideo' => 'rmvb',
+    ];
     protected $name = 'attachment';
     protected $autoWriteTimestamp = true;
 
@@ -16,7 +54,7 @@ class AttachmentService extends BaseService
      * @var array
      */
     protected $fileType = [
-        '图片' => ['jpg', 'bmp', 'png', 'jpeg', 'gif', 'svg'],
+        '图片' => ['jpg', 'bmp', 'png', 'jpeg', 'gif'],
         '文档' => ['txt', 'doc', 'docx', 'xls', 'xlsx', 'pdf'],
         '压缩文件' => ['rar', 'zip', '7z', 'tar'],
         '音视' => ['mp3', 'ogg', 'flac', 'wma', 'ape'],
@@ -28,7 +66,7 @@ class AttachmentService extends BaseService
      * @var array
      */
     protected $fileThumb = [
-        'picture' => ['jpg', 'bmp', 'png', 'jpeg', 'gif', 'svg'],
+        'picture' => ['jpg', 'bmp', 'png', 'jpeg', 'gif'],
         'txt.svg' => ['txt', 'pdf'],
         'pdf.svg' => ['pdf'],
         'word.svg' => ['doc', 'docx'],
@@ -54,7 +92,7 @@ class AttachmentService extends BaseService
         $this->validate = $attachment->validate;
 
         $this->fileThumb = [
-            'picture' => ['jpg', 'bmp', 'png', 'jpeg', 'gif', 'svg'],
+            'picture' => ['jpg', 'bmp', 'png', 'jpeg', 'gif'],
             $this->thumb_path . 'txt.svg' => ['txt', 'pdf'],
             $this->thumb_path . 'pdf.svg' => ['pdf'],
             $this->thumb_path . 'word.svg' => ['doc', 'docx'],
@@ -134,68 +172,25 @@ class AttachmentService extends BaseService
 
     /**
      * @title 单文件上传
-     * @param $name
-     * @param File $fileObj
+     * @param UploadedFile|null $fileObj
      * @param int $a_id
      * @param int $user_id
-     * @return bool|string|string[]
+     * @return string
      * @throws \Exception
      */
-    public function upload($name, File $fileObj, $a_id = 0, $user_id = 0)
+    public function upload(?UploadedFile $fileObj, $a_id = 0, $user_id = 0): string
     {
-        if (!$_FILES[$name]['name']) {
-            throw new \Exception("请选择文件", 100007);
+        if ($fileObj === null) {
+            throw new \InvalidArgumentException("请选择文件", 100007);
         }
 
-        $file = $fileObj;
-        if ($file) {
-            $day_time = date('Ymd');
-            $file_path = $this->path . $day_time . "/";
-            $file_url = $this->url . $day_time . "/";
-
-            $ext = $file->getClientExtension();
-            $mineType = $file->getMimeType();
-            $size = $file->getSize();
-
-            $fileName = unique_ID() . "." . $ext;
-
-            $this->validateFile($size, $ext);
-
-            $info = $file->move($file_path, $fileName);
-
-            if ($info) {
-                $url = str_replace("\\", '/', $file_url . $fileName);
-                $file_info = [
-                    'a_id' => $a_id,
-                    'user_id' => $user_id,
-                    'save_name' => $fileName,
-                    'save_path' => str_replace("\\", '/', $file_path),
-                    'extension' => $ext,
-                    'mime' => $mineType,
-                    'size' => $size,
-                    'url' => $url,
-                    'created_at' => time()
-                ];
-                $attachment_model = new AttachmentModel();
-
-                $res = $attachment_model->addDataForAutoInc('attachment', $file_info);
-                if (!$res) {
-                    throw new \Exception("操作失败", 100007);
-                }
-                return $url;
-            }
-
-        } else {
-            throw new \Exception("无法获取有效文件", 100007);
-        }
-        return false;
+        return $this->storeUploadedFile($fileObj, $a_id, $user_id);
     }
 
 
     /**
      * @title 多文件上传
-     * @param $name
-     * @param Files $files
+     * @param array $files
      * @param int $a_id
      * @param int $user_id
      * @return array
@@ -205,81 +200,116 @@ class AttachmentService extends BaseService
     {
         $urls = [];
 
-        if ($files) {
-            $day_time = date('Ymd');
-            $file_path = $this->path . $day_time . "/";
-            $file_url = $this->url . $day_time . "/";
-
-            foreach ($files as $file) {
-
-                $ext = $file->getClientExtension();
-                $mineType = $file->getMimeType();
-                $size = $file->getSize();
-
-                $fileName = unique_ID() . "." . $ext;
-
-                $this->validateFile($size, $ext);
-
-                $info = $file->move($file_path, $fileName);
-
-                if ($info) {
-                    $url = str_replace("\\", '/', $file_url . $fileName);
-                    $file_info = [
-                        'a_id' => $a_id,
-                        'user_id' => $user_id,
-                        'save_name' => $fileName,
-                        'save_path' => str_replace("\\", '/', $file_path),
-                        'extension' => $ext,
-                        'mime' => $mineType,
-                        'size' => $size,
-                        'url' => $url,
-                        'created_at' => time()
-                    ];
-                    $attachment_model = new AttachmentModel();
-
-                    $res = $attachment_model->addDataForAutoInc('attachment', $file_info);
-                    if (!$res) {
-                        throw new \Exception("操作失败", 100007);
-                    }
-                    $urls[] = $url;
-                }
-            }
-            if (count($urls) > 0) {
-
-                return $urls;
-
-            } else {
-
-                throw new \Exception("上传失败", 100007);
-            }
-
-        } else {
-
-            throw new \Exception("无法获取有效文件", 100007);
+        foreach ($this->flattenUploads($files) as $file) {
+            $urls[] = $this->storeUploadedFile($file, $a_id, $user_id);
         }
+
+        if ($urls === []) {
+            throw new \InvalidArgumentException("无法获取有效文件", 100007);
+        }
+
+        return $urls;
     }
 
     /**
      * @title 验证文件
-     * @param $size
-     * @param $ext
-     * @return bool
+     * @param UploadedFile|null $file
+     * @return array
      * @throws \Exception
      */
-    public function validateFile($size, $ext)
+    public function validateFile(?UploadedFile $file): array
     {
-        if ($size > $this->validate['size']) {
-            throw new \Exception("文件大小超出上传限制", 100007);
+        if ($file === null || ! $file->isValid() || $file->hasMoved()) {
+            throw new \InvalidArgumentException("无法获取有效文件", 100007);
         }
 
-        $ext_arr = explode(",", $this->validate['ext']);
+        $size = $file->getSize();
+        if ($size <= 0 || $size > $this->validate['size']) {
+            throw new \InvalidArgumentException("文件大小超出上传限制", 100007);
+        }
 
-        if (!empty($ext_arr)) {
-            if (!in_array($ext, $ext_arr)) {
-                throw new \Exception("非法上传文件", 100007);
+        $mimeType = $file->getMimeType();
+        $extension = self::MIME_EXTENSIONS[$mimeType] ?? null;
+        $allowedExtensions = array_map('strtolower', explode(',', $this->validate['ext']));
+
+        if ($extension === null || ! in_array($extension, $allowedExtensions, true)) {
+            throw new \InvalidArgumentException("非法上传文件", 100007);
+        }
+
+        if (str_starts_with($mimeType, 'image/') && $extension !== 'psd') {
+            $imageInfo = @getimagesize($file->getTempName());
+            if ($imageInfo === false || ($imageInfo['mime'] ?? '') !== $mimeType
+                || $imageInfo[0] > 10000 || $imageInfo[1] > 10000
+                || $imageInfo[0] * $imageInfo[1] > 40000000) {
+                throw new \InvalidArgumentException("图片内容无效或尺寸过大", 100007);
             }
         }
 
-        return true;
+        return [
+            'extension' => $extension,
+            'mime' => $mimeType,
+            'size' => $size,
+        ];
+    }
+
+    private function flattenUploads($files): array
+    {
+        if ($files instanceof UploadedFile) {
+            return [$files];
+        }
+
+        if (! is_array($files)) {
+            return [];
+        }
+
+        $uploads = [];
+        foreach ($files as $file) {
+            $uploads = array_merge($uploads, $this->flattenUploads($file));
+        }
+
+        return $uploads;
+    }
+
+    private function storeUploadedFile(UploadedFile $file, $a_id, $user_id): string
+    {
+        $metadata = $this->validateFile($file);
+        $dayTime = date('Ymd');
+        $directory = rtrim($this->path, '/\\') . DIRECTORY_SEPARATOR . $dayTime;
+
+        if (! is_dir($directory) && ! mkdir($directory, 0775, true) && ! is_dir($directory)) {
+            throw new \RuntimeException("无法创建上传目录");
+        }
+
+        $fileName = bin2hex(random_bytes(16)) . '.' . $metadata['extension'];
+        $targetPath = $directory . DIRECTORY_SEPARATOR . $fileName;
+        $file->move($directory, $fileName);
+
+        $url = rtrim($this->url, '/') . '/' . $dayTime . '/' . $fileName;
+        $fileInfo = [
+            'a_id' => $a_id,
+            'user_id' => $user_id,
+            'save_name' => $fileName,
+            'save_path' => $directory . DIRECTORY_SEPARATOR,
+            'extension' => $metadata['extension'],
+            'mime' => $metadata['mime'],
+            'size' => $metadata['size'],
+            'url' => $url,
+            'created_at' => time(),
+        ];
+
+        try {
+            $attachmentModel = new AttachmentModel();
+            if (! $attachmentModel->addDataForAutoInc('attachment', $fileInfo)) {
+                throw new \RuntimeException("附件记录保存失败");
+            }
+        } catch (\Throwable $exception) {
+            if (is_file($targetPath)) {
+                unlink($targetPath);
+            }
+
+            throw $exception;
+        }
+
+        return $url;
     }
 }

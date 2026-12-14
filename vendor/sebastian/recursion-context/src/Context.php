@@ -1,90 +1,81 @@
-<?php
+<?php declare(strict_types=1);
 /*
- * This file is part of the Recursion Context package.
+ * This file is part of sebastian/recursion-context.
  *
  * (c) Sebastian Bergmann <sebastian@phpunit.de>
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
 namespace SebastianBergmann\RecursionContext;
 
-/**
- * A context containing previously processed arrays and objects
- * when recursively processing a value.
- */
+use const PHP_INT_MAX;
+use const PHP_INT_MIN;
+use function array_key_exists;
+use function array_pop;
+use function array_slice;
+use function count;
+use function is_array;
+use function random_int;
+use function spl_object_hash;
+use SplObjectStorage;
+
 final class Context
 {
-    /**
-     * @var array[]
-     */
-    private $arrays;
+    private array $arrays = [];
+    private SplObjectStorage $objects;
 
-    /**
-     * @var \SplObjectStorage
-     */
-    private $objects;
-
-    /**
-     * Initialises the context
-     */
     public function __construct()
     {
-        $this->arrays  = array();
-        $this->objects = new \SplObjectStorage;
+        $this->objects = new SplObjectStorage;
     }
 
     /**
-     * Adds a value to the context.
-     *
-     * @param array|object $value The value to add.
-     *
-     * @return int|string The ID of the stored value, either as a string or integer.
-     *
-     * @throws InvalidArgumentException Thrown if $value is not an array or object
+     * @codeCoverageIgnore
      */
-    public function add(&$value)
+    public function __destruct()
+    {
+        foreach ($this->arrays as &$array) {
+            if (is_array($array)) {
+                array_pop($array);
+                array_pop($array);
+            }
+        }
+    }
+
+    /**
+     * @psalm-template T of object|array
+     *
+     * @psalm-param T $value
+     *
+     * @param-out T $value
+     */
+    public function add(array|object &$value): false|int|string
     {
         if (is_array($value)) {
             return $this->addArray($value);
-        } elseif (is_object($value)) {
-            return $this->addObject($value);
         }
 
-        throw new InvalidArgumentException(
-            'Only arrays and objects are supported'
-        );
+        return $this->addObject($value);
     }
 
     /**
-     * Checks if the given value exists within the context.
+     * @psalm-template T of object|array
      *
-     * @param array|object $value The value to check.
+     * @psalm-param T $value
      *
-     * @return int|string|false The string or integer ID of the stored value if it has already been seen, or false if the value is not stored.
-     *
-     * @throws InvalidArgumentException Thrown if $value is not an array or object
+     * @param-out T $value
      */
-    public function contains(&$value)
+    public function contains(array|object &$value): false|int|string
     {
         if (is_array($value)) {
             return $this->containsArray($value);
-        } elseif (is_object($value)) {
-            return $this->containsObject($value);
         }
 
-        throw new InvalidArgumentException(
-            'Only arrays and objects are supported'
-        );
+        return $this->containsObject($value);
     }
 
-    /**
-     * @param array $array
-     *
-     * @return bool|int
-     */
-    private function addArray(array &$array)
+    private function addArray(array &$array): int
     {
         $key = $this->containsArray($array);
 
@@ -95,19 +86,27 @@ final class Context
         $key            = count($this->arrays);
         $this->arrays[] = &$array;
 
-        if (!isset($array[PHP_INT_MAX]) && !isset($array[PHP_INT_MAX - 1])) {
+        if (!array_key_exists(PHP_INT_MAX, $array) && !array_key_exists(PHP_INT_MAX - 1, $array)) {
             $array[] = $key;
             $array[] = $this->objects;
-        } else { /* cover the improbable case too */
+        } else {
+            /* Cover the improbable case, too.
+             *
+             * Note that array_slice() (used in containsArray()) will return the
+             * last two values added, *not necessarily* the highest integer keys
+             * in the array. Therefore, the order of these writes to $array is
+             * important, but the actual keys used is not. */
             do {
+                /** @noinspection PhpUnhandledExceptionInspection */
                 $key = random_int(PHP_INT_MIN, PHP_INT_MAX);
-            } while (isset($array[$key]));
+            } while (array_key_exists($key, $array));
 
             $array[$key] = $key;
 
             do {
+                /** @noinspection PhpUnhandledExceptionInspection */
                 $key = random_int(PHP_INT_MIN, PHP_INT_MAX);
-            } while (isset($array[$key]));
+            } while (array_key_exists($key, $array));
 
             $array[$key] = $this->objects;
         }
@@ -115,53 +114,28 @@ final class Context
         return $key;
     }
 
-    /**
-     * @param object $object
-     *
-     * @return string
-     */
-    private function addObject($object)
+    private function addObject(object $object): string
     {
-        if (!$this->objects->contains($object)) {
-            $this->objects->attach($object);
+        if (!$this->objects->offsetExists($object)) {
+            $this->objects->offsetSet($object);
         }
 
-        return spl_object_hash($object);
+        return @spl_object_hash($object);
     }
 
-    /**
-     * @param array $array
-     *
-     * @return int|false
-     */
-    private function containsArray(array &$array)
+    private function containsArray(array $array): false|int
     {
         $end = array_slice($array, -2);
 
         return isset($end[1]) && $end[1] === $this->objects ? $end[0] : false;
     }
 
-    /**
-     * @param object $value
-     *
-     * @return string|false
-     */
-    private function containsObject($value)
+    private function containsObject(object $value): false|string
     {
-        if ($this->objects->contains($value)) {
-            return spl_object_hash($value);
+        if ($this->objects->offsetExists($value)) {
+            return @spl_object_hash($value);
         }
 
         return false;
-    }
-
-    public function __destruct()
-    {
-        foreach ($this->arrays as &$array) {
-            if (is_array($array)) {
-                array_pop($array);
-                array_pop($array);
-            }
-        }
     }
 }

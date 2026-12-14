@@ -156,12 +156,13 @@ function aci_ui_a($current_role_priv_arr, $role_id, $module_name, $controller, $
             $url = trim($controller) != "" ? "href=\"" . base_url(sprintf("%s/%s/%s/%s", trim($module_name, "/"), $controller, $method, $args)) . "\"" : "#";
             if (str_exists($method, "delete"))//如果是删除
             {
-                $url = base_url(sprintf("%s/%s/%s/%s", trim($module_name, "/"), $controller, $method, $args));
+                $url = htmlspecialchars(base_url(sprintf("%s/%s/%s/%s", trim($module_name, "/"), $controller, $method, $args)), ENT_QUOTES, 'UTF-8');
+                $attr = preg_replace('/\bclass=(["\'])/', 'class=$1js-delete-action ', $attr, 1);
 
                 if (!$is_return)
-                    echo sprintf("<a href=\"javascript:if(confirm('确定要删除吗'))window.location.href='%s';\" %s>%s</a>", $url, $attr, $html);
+                    echo sprintf("<a href=\"#\" data-url=\"%s\" %s>%s</a>", $url, $attr, $html);
                 else
-                    return sprintf("<a href=\"javascript:if(confirm('确定要删除吗'))window.location.href='%s';\" %s>%s</a>", $url, $attr, $html);
+                    return sprintf("<a href=\"#\" data-url=\"%s\" %s>%s</a>", $url, $attr, $html);
             } else {
                 if (!$is_return)
                     echo sprintf("<a %s %s>%s</a>", $url, $attr, $html);

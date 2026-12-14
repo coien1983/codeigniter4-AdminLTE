@@ -76,14 +76,18 @@ class MenuController extends AdminController
     {
         $menu_id = $this->request->uri->getSegment(4);
 
+        if (! ctype_digit((string) $menu_id)) {
+            jsonMessage(false, "菜单编号无效");
+        }
+
         try {
             $admin_service = new AdminService();
             $admin_service->deleteMenu($menu_id);
             $this->reload_all_cache();
 
-            showmessage("操作成功",base_url("admin/menu/index"));
+            jsonMessage(true, "操作成功");
         }catch (\Exception $e) {
-            showmessage($e->getMessage());
+            jsonMessage(false, $e->getMessage());
         }
     }
 

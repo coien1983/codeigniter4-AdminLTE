@@ -1,3 +1,7 @@
 .idea
+/.env
+/.env.*
+!/.env.example
+/.phpunit.result.cache
 /writable/
 /vendor/

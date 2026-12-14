@@ -40,6 +40,10 @@ class Format extends BaseConfig
 		'text/xml'         => \CodeIgniter\Format\XMLFormatter::class,
 	];
 
+	public $formatterOptions = [];
+
+	public $jsonEncodeDepth = 512;
+
 	//--------------------------------------------------------------------
 
 	/**

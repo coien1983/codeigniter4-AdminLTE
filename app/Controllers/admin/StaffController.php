@@ -249,7 +249,7 @@ class StaffController extends AdminController
     public function logout()
     {
         helper("cookie");
-        session_destroy();
+        session()->destroy();
         delete_cookie("a_serial");
         showmessage("请您重新登录",base_url("admin/manage/login"));
     }
